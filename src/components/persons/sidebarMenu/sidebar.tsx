@@ -1,7 +1,8 @@
 import { CardBody, CardHeader } from "@heroui/card";
 import { Divider } from "@heroui/divider";
 
-import { UserInfo, TabsSidebar } from "./";
+import { TabsSidebar } from "./";
+import { PhotoProfile } from "./photoProfile";
 
 import { basicPersonInfo } from "@/utils/types";
 import { Features } from "@/utils/interfaces";
@@ -30,7 +31,7 @@ export const Sidebar = ({ user, features }: Props) => {
   return (
     <>
       <CardHeader className="justify-center">
-        <UserInfo isCopy isPolice={features.isPolice} user={user} />
+        <PhotoProfile isCopy isPolice={features.isPolice} user={user} />
       </CardHeader>
       <Divider className="bg-gray-400 w-full" />
       <CardBody>
