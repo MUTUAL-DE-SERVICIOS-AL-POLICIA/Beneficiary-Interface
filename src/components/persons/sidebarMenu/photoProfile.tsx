@@ -21,7 +21,11 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
   const { person } = usePerson();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const initialPersonPhoto = (person as { personPhoto?: unknown }).personPhoto;
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [hasPhoto, setHasPhoto] = useState(
+    Array.isArray(initialPersonPhoto) ? initialPersonPhoto.length > 0 : Boolean(initialPersonPhoto),
+  );
   const [isLoadingPhoto, setIsLoadingPhoto] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -65,6 +69,12 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
   }, [loadPhoto]);
 
   useEffect(() => {
+    const personPhoto = (person as { personPhoto?: unknown }).personPhoto;
+
+    setHasPhoto(Array.isArray(personPhoto) ? personPhoto.length > 0 : Boolean(personPhoto));
+  }, [person]);
+
+  useEffect(() => {
     return () => {
       if (photoUrl) {
         URL.revokeObjectURL(photoUrl);
@@ -79,8 +89,10 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      showError("El archivo seleccionado debe ser una imagen.");
+    const isJpeg = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name);
+
+    if (!isJpeg) {
+      showError("La foto debe ser un archivo JPG.");
 
       return;
     }
@@ -92,7 +104,7 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
     setIsUploading(true);
 
     try {
-      const response = photoUrl
+      const response = hasPhoto
         ? await updatePersonPhoto(String(person.id), person.identityCard, formData)
         : await createPersonPhoto(String(person.id), person.identityCard, formData);
 
@@ -110,6 +122,7 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
         shouldShowTimeoutProgress: true,
       });
 
+      setHasPhoto(true);
       await loadPhoto();
       router.refresh();
     } catch (error) {
@@ -141,6 +154,7 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
         shouldShowTimeoutProgress: true,
       });
 
+      setHasPhoto(false);
       await loadPhoto();
       router.refresh();
     } catch (error) {
@@ -177,9 +191,9 @@ export const PhotoProfile = ({ user, isPolice, isCopy = false }: Props) => {
             variant="flat"
             onPress={() => fileInputRef.current?.click()}
           >
-            {photoUrl ? "Cambiar foto" : "Subir foto"}
+            {hasPhoto ? "Cambiar foto" : "Subir foto"}
           </Button>
-          {photoUrl && (
+          {hasPhoto && (
             <Button
               color="danger"
               isDisabled={actionsDisabled}
