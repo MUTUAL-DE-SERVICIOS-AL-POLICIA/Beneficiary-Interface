@@ -4,7 +4,12 @@ import { Button } from "@heroui/button";
 import { Tooltip } from "@heroui/tooltip";
 import { useRouter, usePathname } from "next/navigation";
 
-import { PersonsIcon, CollapseTrueIcon, CollapseFalseIcon } from "@/components";
+import {
+  PersonsIcon,
+  DocumentsDataIcon,
+  CollapseTrueIcon,
+  CollapseFalseIcon,
+} from "@/components";
 import { useSidebar } from "@/app/providers";
 
 export const SidebarRoot = () => {
@@ -14,8 +19,8 @@ export const SidebarRoot = () => {
   const pathname = usePathname();
 
   const menuItems = [
-    { label: "Personas", href: "/persons" },
-    // { label: "Otro", href: "/" },
+    { label: "Personas", href: "/persons", icon: PersonsIcon },
+    { label: "Reportes", href: "/reports", icon: DocumentsDataIcon },
   ];
 
   return (
@@ -30,7 +35,7 @@ export const SidebarRoot = () => {
         } overflow-y-auto flex-grow max-h-full`}
         style={{ maxHeight: "calc(100vh - 80px)" }}
       >
-        {menuItems.map(({ label, href }) => {
+        {menuItems.map(({ label, href, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + "/");
 
           return (
@@ -48,7 +53,7 @@ export const SidebarRoot = () => {
                 variant={isActive ? "solid" : "light"}
                 onPress={() => router.push(href)}
               >
-                <PersonsIcon className="w-5 h-5 shrink-0" />
+                <Icon className="w-5 h-5 shrink-0" />
                 {!collapsed && (
                   <span
                     className="text-base font-medium truncate"
